@@ -1,0 +1,17 @@
+name: CineStream
+options:
+  bundleIdPrefix: com.cinestream
+  deploymentTarget:
+    tvOS: "16.0"
+targets:
+  CineStream:
+    type: application
+    platform: tvOS
+    sources:
+      - path: CineStream
+    info:
+      path: CineStream/Info.plist
+      properties:
+        CFBundleDisplayName: CineStream
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
