@@ -26,6 +26,7 @@ jobs:
             -scheme CineStream \
             -sdk appletvos \
             -configuration Release \
+            -derivedDataPath "$PWD/DerivedData" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
@@ -33,8 +34,10 @@ jobs:
 
       - name: Package into IPA
         run: |
+          APP_PATH=$(find "$PWD/DerivedData" -name "CineStream.app" -type d | head -n 1)
+          echo "Found app at: $APP_PATH"
           mkdir -p Payload
-          cp -r build/Release-appletvos/CineStream.app Payload/
+          cp -r "$APP_PATH" Payload/
           zip -r CineStream.ipa Payload
 
       - name: Upload IPA Artifact
