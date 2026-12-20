@@ -1,0 +1,52 @@
+name: Build CineStream
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Unsigned tvOS App
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project CineStream.xcodeproj \
+            -scheme CineStream \
+            -sdk appletvos \
+            -configuration Release \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-appletvos" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build.log
+
+      - name: Package into IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Release-appletvos/CineStream.app Payload/
+          zip -r CineStream.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CineStream-tvOS-IPA
+          path: CineStream.ipa
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
